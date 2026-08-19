@@ -128,7 +128,32 @@ $$\mathbf{Stage\ 1:\ Shipment} \longrightarrow \mathbf{Stage\ 2:\ Inventory} \lo
 
 ---
 
-## 4. Novelty Justification & Future Scope
+## 4. Under the Hood: The Deterministic Engine
+
+The defining feature of this system is that it relies on a **Deterministic Engine** rather than a "Black-Box" AI model. Enterprise operators need deterministic logic: *"If X happens, exactly Y will result, and here is exactly why."* The engine accomplishes this in two major stages:
+
+### 1. Explainable ETA Calculation (`etaEngine.ts`)
+When a disruption happens, the engine deterministically decomposes the delay into specific operational factors using a hard-coded mathematical model.
+- **Route Congestion (48%)**: Delay caused by live traffic bottlenecks.
+- **Historical Lane Delay (28%)**: Delay typical for this specific highway.
+- **Vehicle Speed Variance (15%)**: Delay caused by current vehicle speed variance.
+- **Facility Dwell / Tolls (9%)**: Delay caused by waiting at checkpoints.
+
+**Why this matters**: When the system tells an operator a truck is 65 minutes late, it also deterministically justifies it (e.g., 31 mins traffic, 18 mins lane delay, 10 mins speed variance, 6 mins checkpoint).
+
+### 2. Causal Impact Propagation Engine (`impactEngine.ts`)
+Once the exact delay is calculated, the system propagates that delay downstream across the **Supply Chain Dependency Graph** using strict physical thresholds:
+1. **Shipment (The Trigger)**: Truck `SHP-1042` is delayed.
+2. **Inventory Drawdown**: *Base Inventory (1,200 units)* minus *Drawdown volume based on delay time*. If delay > 65 mins, it subtracts 800 units, leaving exactly 400 units. Since the **Safety Stock** threshold is 500 units, 400 units deterministically triggers an `INVENTORY_BREACH` state.
+3. **Production Risk**: Because Inventory is breached, the engine automatically flips **Production Line 3** from `HEALTHY` to `HIGH_RISK` (Component Starvation Imminent).
+4. **Customer Orders**: Because the line is halting, the engine maps the delay magnitude to the exact number of downstream orders waiting for those products (e.g., scaling up to 12 orders depending on the delay).
+5. **SLA Financial Penalties**: The engine checks the SLA contracts linked to the affected orders, applies a hardcoded penalty multiplier (e.g., **$12,500 penalty per breached order**), and calculates the final financial damage (e.g., 5 SLA breaches = $62,500 total exposure).
+
+**Summary:** If you input a **+240 minute delay**, the math will always strictly output: **400 inventory units → Line Halt → 12 orders affected → $62,500 SLA exposure.** This provides 100% explainability and auditability.
+
+---
+
+## 5. Novelty Justification & Future Scope
 
 ### How the Novelty is Fully Justified
 1. **Solves Cross-Enterprise Blindness**: Traditional TMS (Transportation Management Systems) only track trucks; ERPs only track factory inventory. MyLogistics bridges the gap by linking shipment delay directly to factory assembly starvation and customer SLA financial penalties.
@@ -158,7 +183,7 @@ $$\mathbf{Stage\ 1:\ Shipment} \longrightarrow \mathbf{Stage\ 2:\ Inventory} \lo
 
 ---
 
-## 5. Database Schema & Initial Seed Data
+## 6. Database Schema & Initial Seed Data
 
 ### Code File Locations
 All database structures, table relations, initial seed data, and schema inspection scripts are stored in the backend codebase:
