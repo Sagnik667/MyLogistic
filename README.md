@@ -135,11 +135,26 @@ $$\mathbf{Stage\ 1:\ Shipment} \longrightarrow \mathbf{Stage\ 2:\ Inventory} \lo
 2. **Deterministic & Explainable Intelligence**: ETA predictions are not black-box numbers; they break down exact delay percentages (Route 48%, Lane 28%, Speed 15%, Dwell 9%).
 3. **Live Real-Time Synchronization**: Changes propagate instantaneously from the telemetry simulator to PostgreSQL and across WebSockets.
 
-### What is Left for Future Scope
-- **Dynamic Multi-Echelon Graph Auto-Discovery**: Using AI to automatically learn dependency relationships from supplier invoices and bills of materials (BOM) instead of structured seed mappings.
-- **Automated Supplier Re-Sourcing Algorithms**: Automatically executing emergency purchase orders for component stock from alternative nearby suppliers when safety stock breach is detected.
-- **IoT Telemetry Sensor Integration**: Direct integration with OBD-II vehicle telematics hardware and warehouse RFID scanners.
-- **Federated Multi-Tenant Privacy**: Cryptographic zero-knowledge proofs allowing competing suppliers to share dependency graphs without revealing proprietary inventory volumes.
+### What is Left for Future Scope (Next Steps & Production Roadmap)
+
+1. **Automated Graph Ingestion & AI Dependency Auto-Discovery**
+   - **NLP Contract & BOM Parsing**: Automatic extraction of supplier dependencies, lead times, and SLA penalty clauses from un-structured PDF contracts, purchase orders, and Bills of Materials (BOM) using LLMs/NLP.
+   - **Dynamic Graph Restructuring**: Real-time adjustment of operational graph edges based on changing supplier relationships, route availability, and seasonal production schedules.
+
+2. **Autonomous Mitigation & Self-Healing Workflows**
+   - **Prescriptive Action Engine**: Beyond calculating impact, the system automatically generates optimal mitigation options (e.g., *"Reroute 200 units from Warehouse B via Air Freight at +$1,200 cost to prevent a $37,500 SLA penalty"*).
+   - **Automated Re-Sourcing & Spot Procurement**: Smart contract execution to automatically issue emergency purchase orders to secondary suppliers when safety stock depletion is imminent.
+
+3. **Hardware & IoT Telemetry Integration**
+   - **OBD-II / CAN-Bus Telematics**: Direct vehicle telematics integration tracking real-time engine health, driver fatigue, cold-chain temperature control, and exact GPS coordinates.
+   - **RFID & BLE Bay Trackers**: Warehouse dock automation using RFID gate scanners for zero-latency gate-in/gate-out dwell time logging.
+
+4. **Federated Privacy & Multi-Tenant Security**
+   - **Zero-Knowledge Dependency Sharing**: Cryptographic Zero-Knowledge Proofs (ZKPs) allowing Tier-1 and Tier-2 suppliers to share risk exposure levels with OEMs without disclosing confidential inventory levels, unit costs, or commercial secrets.
+
+5. **Climate & Environmental Impact Intelligence**
+   - **Carbon Footprint Tracking**: Real-time calculation of CO2 emissions per ton-kilometer across multimodal transit legs.
+   - **Green Rerouting Simulations**: Factoring carbon tax penalties and sustainability SLAs into the What-If simulation optimization engine.
 
 ---
 
