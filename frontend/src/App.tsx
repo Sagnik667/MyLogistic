@@ -280,8 +280,8 @@ export default function App() {
         {/* Tab Views */}
         <main className="p-6 flex-1 overflow-y-auto">
           {currentTab === 'command-centre' && (
-            <>
-              {/* 1. Top Row KPIs */}
+            <div className="space-y-6">
+              {/* 1. Top KPI Summary */}
               <KpiCards
                 data={{
                   totalShipments: 248,
@@ -292,8 +292,8 @@ export default function App() {
                 }}
               />
 
-              {/* 2. Middle Row: Live Map + Critical Risks */}
-              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 mb-6">
+              {/* 2. Primary Hero Grid: Live Map + Hero Risk & Explainable ETA Prediction */}
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="lg:col-span-2">
                   <LiveMap
                     shipments={shipments}
@@ -315,7 +315,7 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 3. Hero Section: Impact Intelligence Chain */}
+              {/* 3. Hero Section: Impact Intelligence Chain (Shipment -> Inventory -> Production -> Orders -> SLA) */}
               <div id="impact-intelligence-section">
                 <ImpactChain
                   heroDelay={heroDelayMinutes}
@@ -323,15 +323,11 @@ export default function App() {
                 />
               </div>
 
-              {/* 4. Recent Alerts & ETA Insights Row */}
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+              {/* 4. Recent Alerts Section */}
+              <div className="grid grid-cols-1 gap-6">
                 <RecentAlerts />
-                <EtaInsightsChart />
               </div>
-
-              {/* 5. Bottom Row: Donut Chart, Top Routes, Transporters */}
-              <MetricsGrid heroDelay={heroDelayMinutes} />
-            </>
+            </div>
           )}
 
           {currentTab === 'shipments' && (

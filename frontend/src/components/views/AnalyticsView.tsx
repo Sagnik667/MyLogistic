@@ -1,6 +1,8 @@
 import React from 'react';
-import { BarChart3, TrendingUp, ShieldCheck, Award } from 'lucide-react';
+import { BarChart3 } from 'lucide-react';
 import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, AreaChart, Area } from 'recharts';
+import { EtaInsightsChart } from '../EtaInsightsChart.js';
+import { MetricsGrid } from '../MetricsGrid.js';
 
 export const AnalyticsView: React.FC = () => {
   const delayTrend = [
@@ -26,9 +28,9 @@ export const AnalyticsView: React.FC = () => {
       {/* Header */}
       <div className="bg-white p-4 rounded-xl border border-slate-200 shadow-2xs">
         <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
-          <BarChart3 className="w-5 h-5 text-blue-600" /> Logistics Analytics & Lane Performance Intelligence
+          <BarChart3 className="w-5 h-5 text-blue-600" /> Logistics Analytics & Intelligence
         </h3>
-        <p className="text-xs text-slate-500">Historical delay trends, carrier SLA compliance, and corridor bottlenecks</p>
+        <p className="text-xs text-slate-500">Historical delay trends, factor breakdowns, carrier SLA compliance, and corridor performance</p>
       </div>
 
       {/* Analytics Charts Grid */}
@@ -73,6 +75,12 @@ export const AnalyticsView: React.FC = () => {
             </ResponsiveContainer>
           </div>
         </div>
+      </div>
+
+      {/* ETA Factors & Metrics Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <EtaInsightsChart />
+        <MetricsGrid heroDelay={0} />
       </div>
     </div>
   );

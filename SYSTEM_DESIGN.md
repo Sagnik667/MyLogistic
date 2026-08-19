@@ -8,12 +8,16 @@ Traditional logistics platforms focus primarily on **GPS tracking**—answering 
 
 > **"If a shipment is delayed, what will that delay cause throughout the entire supply chain?"**
 
-The system models the physical and operational interdependencies across:
+The platform features a **novelty-first, minimal Command Centre UI** focused strictly on the primary product flow:
+
+$$\mathbf{DISRUPTION} \longrightarrow \mathbf{PREDICTION} \longrightarrow \mathbf{IMPACT} \longrightarrow \mathbf{SIMULATION} \longrightarrow \mathbf{DECISION}$$
+
+The system models physical and operational interdependencies across:
 $$\text{Manufacturer} \longrightarrow \text{Warehouse} \longrightarrow \text{Transporter} \longrightarrow \text{Customer}$$
 
-When a disruption occurs, the platform dynamically calculates and propagates consequences across 6 operational nodes:
+When a disruption occurs, the platform dynamically calculates and propagates consequences across 5 core operational nodes:
 
-$$\text{Shipment Delay} \longrightarrow \text{ETA Change} \longrightarrow \text{Inventory Risk} \longrightarrow \text{Production Risk} \longrightarrow \text{Affected Orders} \longrightarrow \text{SLA Exposure}$$
+$$\text{Shipment Delay} \longrightarrow \text{Inventory Risk} \longrightarrow \text{Production Risk} \longrightarrow \text{Affected Orders} \longrightarrow \text{SLA Exposure}$$
 
 ---
 
@@ -34,7 +38,7 @@ MyLogistics/
 │       ├── engines/            # etaEngine, riskEngine, impactEngine, simulationEngine
 │       ├── middleware/         # auth.ts (JWT + strict RBAC middleware)
 │       ├── routes/             # auth, shipments, inventory, orders, analytics, impact, simulation, alerts
-│       ├── test/               # engine.test.ts (Vitest test suite)
+│       ├── test/               # engine.test.ts (9 tests), database_flow.test.ts (2 tests)
 │       └── index.ts            # Server entry point (Express + Socket.IO)
 │
 ├── frontend/
@@ -50,7 +54,8 @@ MyLogistics/
 │       ├── main.tsx            # React DOM root renderer
 │       ├── index.css           # Global Tailwind directives & Leaflet overrides
 │       ├── App.tsx             # Root application container & live telemetry bar
-│       └── components/         # Control room UI components (Leaflet Map, Impact Chain, What-If)
+│       ├── components/         # Control room UI components (Leaflet Map, Impact Chain, What-If)
+│       └── views/              # 13 dedicated functional sidebar view modules
 │
 ├── .gitignore                  # Root gitignore rules
 ├── package.json                # Root orchestrator scripts
@@ -72,6 +77,7 @@ graph TD
         Map[Leaflet OpenStreetMap Component]
         Chain[Impact Intelligence Chain Component]
         WhatIfModal[What-If Disruption Simulator Modal]
+        Views[14 Data-Driven Sidebar Routes]
         ClientSocket[Socket.IO Client]
     end
 
@@ -94,6 +100,7 @@ graph TD
     end
 
     UI <-->|HTTP / REST| Router
+    Views <-->|HTTP / REST| Router
     UI <-->|WebSockets| ClientSocket
     ClientSocket <--> SocketServer
     Router --> AuthMW
@@ -193,6 +200,7 @@ sequenceDiagram
     participant Sim as SimulationEngine
     participant ETA as ETAEngine
     participant Impact as ImpactEngine
+    participant DB as PostgreSQL Database
     participant Socket as Socket.IO Server
     participant React as React Frontend Dashboard
 
@@ -202,6 +210,7 @@ sequenceDiagram
     ETA-->>Sim: { predictedEta, delayMinutes: 65, factors }
     Sim->>Impact: evaluateSupplyChainImpact(shipmentId, delay=65)
     Impact-->>Sim: { causalChain, summary, overallRisk: 'HIGH' }
+    Sim->>DB: Update shipments, insert eta_predictions, insert alerts
     Sim->>Socket: emit('telemetry:update', shipmentData)
     Sim->>Socket: emit('impact:update', impactData)
     Sim->>Socket: emit('alert:new', alertRecord)
@@ -211,7 +220,7 @@ sequenceDiagram
 
 ---
 
-## 7. Core Intelligence Engines Mechanics
+## 7. Core Intelligence Engines & Live vs Simulated State Isolation
 
 ### 7.1 Explainable ETA Engine (`backend/src/engines/etaEngine.ts`)
 Decomposes total predicted delays into four explainable factors:
@@ -230,6 +239,12 @@ Calculates an explainable operational risk score (0 to 100) and assigns a status
 - Projected Inventory $\le \text{Safety Stock} \implies +40 \text{ pts}$.
 - SLA window exposure $\implies +15 \text{ pts}$.
 
+Threshold Evaluation Ordering:
+$$\text{Score} \ge 85 \implies \mathbf{CRITICAL}$$
+$$\text{Score} \ge 70 \implies \mathbf{HIGH}$$
+$$\text{Score} \ge 40 \implies \mathbf{MEDIUM}$$
+$$\text{Score} < 40 \implies \mathbf{LOW}$$
+
 ### 7.3 Impact Propagation Engine (`backend/src/engines/impactEngine.ts`) — HERO FEATURE
 Traverses the dependency graph to generate a 5-node causal chain:
 1. **Shipment Node**: Tracking number, position, delay offset.
@@ -239,7 +254,9 @@ Traverses the dependency graph to generate a 5-node causal chain:
 5. **SLA Node**: Potential SLA breach count and financial penalty exposure.
 
 ### 7.4 What-If Disruption Simulator (`backend/src/engines/simulationEngine.ts`) — HERO FEATURE
-Allows operators to test speculative delay scenarios (+30m, +1h, +2h, custom) side-by-side against the live state:
+Maintains strict isolation between **Live State** and **Simulated State**:
+- **Speculative What-If Runs**: Running a simulation (+30m, +1h, +2h, custom slider) calls `/api/simulation/run` to calculate hypothetical projections in memory **without mutating PostgreSQL live records**.
+- **Applying Simulation**: Clicking **"Apply Simulation to Live Telemetry"** sends selected parameters to `/api/simulation/control`, committing state updates to PostgreSQL, inserting an alert record, and broadcasting real-time Socket.IO events.
 
 | Metric | Live State (Initial) | Projected State (+2 Hours Delay) |
 |---|---|---|
@@ -251,32 +268,49 @@ Allows operators to test speculative delay scenarios (+30m, +1h, +2h, custom) si
 
 ---
 
-## 8. Role-Based Access Control (RBAC) Security Architecture
+## 8. Role-Based Access Control (RBAC) Architecture & 14-Route Completeness
 
-Permissions are enforced strictly in Express backend middleware (`backend/src/middleware/auth.ts`):
+Permissions are enforced strictly in Express backend middleware (`backend/src/middleware/auth.ts`) and reflected in frontend navigation filtering:
 
-| Operational Scope | ADMIN | MANUFACTURER | WAREHOUSE | TRANSPORTER | CUSTOMER |
-|---|---|---|---|---|---|
-| **User & Role Management** | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied | ❌ Denied |
-| **System Security & Settings** | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied | ❌ Denied |
-| **Logistics Command Centre** | ✅ Full | ✅ Full | ❌ Restricted | ❌ Restricted | ❌ Restricted |
-| **Impact Intelligence Engine** | ✅ Full | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied |
-| **What-If Disruption Simulator** | ✅ Full | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied |
-| **Inventory Management** | ✅ Full | ✅ View All | ✅ Assigned WH | ❌ Denied | ❌ Denied |
-| **Shipment Execution** | ✅ Full | ✅ View/Assign | ✅ Dispatch/Receive | ✅ Assigned Only | ❌ Read Only |
-| **Customer Delivery Tracking** | ✅ Full | ✅ View | ❌ Denied | ❌ Denied | ✅ Own Orders |
+| Route ID | Label | ADMIN | MANUFACTURER | WAREHOUSE | TRANSPORTER | CUSTOMER |
+|---|---|---|---|---|---|---|
+| `command-centre` | Command Centre | ✅ Full | ✅ Full | ❌ Restricted | ❌ Restricted | ❌ Restricted |
+| `shipments` | Shipments | ✅ Full | ✅ View/Create | ✅ Assigned WH | ✅ Assigned Only | ❌ Read Only |
+| `tracking` | Tracking | ✅ Full | ✅ View | ❌ Restricted | ✅ Assigned Only | ✅ Own Orders |
+| `inventory` | Inventory | ✅ Full | ✅ View All | ✅ Assigned WH | ❌ Denied | ❌ Denied |
+| `orders` | Orders | ✅ Full | ✅ View/Create | ✅ View WH | ❌ Denied | ✅ Own Orders |
+| `warehouses` | Warehouses | ✅ Full | ✅ View | ❌ Denied | ❌ Denied | ❌ Denied |
+| `transporters` | Transporters | ✅ Full | ✅ View | ❌ Denied | ❌ Denied | ❌ Denied |
+| `customers` | Customers | ✅ Full | ✅ View | ❌ Denied | ❌ Denied | ❌ Denied |
+| `alerts` | Alerts | ✅ Full | ✅ View | ✅ View | ✅ View | ✅ View |
+| `impact` | Impact Intelligence | ✅ Full | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied |
+| `simulation` | Simulation | ✅ Full | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied |
+| `analytics` | Analytics | ✅ Full | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied |
+| `reports` | Reports | ✅ Full | ✅ Full | ❌ Denied | ❌ Denied | ❌ Denied |
+| `settings` | Settings | ✅ Full | ✅ View Profile | ✅ View Profile | ✅ View Profile | ✅ View Profile |
 
 ---
 
-## 9. Verification & Test Suite
+## 9. Verification & Automated Test Suite Results
 
 Run automated unit and integration tests inside `backend/`:
 ```bash
-npm run test
+npm --prefix backend run test
 ```
 
-### Verification Results:
-- **Unit Tests**: `4 passed (4)` ([engine.test.ts](file:///C:/Users/Sagnik/.gemini/antigravity/scratch/MyLogistics/backend/src/test/engine.test.ts))
-- **TypeScript Build**: `0 compilation errors`
-- **Database Engine**: `PostgreSQL 18 SupplyDb verified & seeded`
-- **Socket.IO Gateway**: `Tested and active on http://localhost:5000`
+### Automated Test Execution Results:
+```bash
+ RUN  v2.1.9 C:/Users/Sagnik/.gemini/antigravity/scratch/MyLogistics/backend
+
+ ✓ src/test/engine.test.ts (9 tests) 12ms
+ ✓ src/test/database_flow.test.ts (2 tests) 705ms
+
+ Test Files  2 passed (2)
+      Tests  11 passed (11)
+```
+
+- **Unit & Integration Suite**: `11 passed (11)` across `engine.test.ts` and `database_flow.test.ts`.
+- **TypeScript Compilation**: `0 compilation errors` across both `backend` (`tsc`) and `frontend` (`tsc && vite build`).
+- **Database Engine**: `PostgreSQL 18 SupplyDb verified & seeded (17 tables)`.
+- **Socket.IO Gateway**: `Tested and active on http://localhost:5000`.
+- **Build Status**: `Frontend production build succeeded (dist/assets/index-HA4LItcx.js)`.

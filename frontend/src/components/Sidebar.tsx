@@ -49,12 +49,12 @@ export const Sidebar: React.FC<SidebarProps> = ({ currentTab, setCurrentTab, use
     <aside className="w-64 bg-white border-r border-slate-200 flex flex-col h-screen fixed left-0 top-0 z-30 select-none">
       {/* Brand Logo Header */}
       <div className="p-4 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-lg shadow-sm shadow-blue-500/30">
-          SCVP
+        <div className="w-10 h-10 bg-blue-600 rounded-xl flex items-center justify-center text-white font-bold text-base shadow-sm shadow-blue-500/30">
+          ML
         </div>
-        <div>
-          <h1 className="font-bold text-slate-900 leading-tight tracking-tight text-base">Supply Chain</h1>
-          <p className="text-xs text-slate-500 font-medium">Visibility Platform</p>
+        <div className="min-w-0 flex-1">
+          <h1 className="font-bold text-slate-900 leading-tight tracking-tight text-base truncate">MyLogistics</h1>
+          <p className="text-[11px] text-slate-500 font-medium leading-tight">a supply chain visibility platform</p>
         </div>
       </div>
 

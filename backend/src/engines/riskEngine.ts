@@ -50,12 +50,12 @@ export function calculateOperationalRisk(
   }
 
   let riskLevel: RiskLevel = 'LOW';
-  if (score >= 70) {
+  if (score >= 85) {
+    riskLevel = 'CRITICAL';
+  } else if (score >= 70) {
     riskLevel = 'HIGH';
   } else if (score >= 40) {
     riskLevel = 'MEDIUM';
-  } else if (score >= 85) {
-    riskLevel = 'CRITICAL';
   }
 
   return {
