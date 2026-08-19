@@ -10,6 +10,20 @@ interface ImpactViewProps {
 export const ImpactView: React.FC<ImpactViewProps> = ({ heroDelay, onOpenWhatIfModal }) => {
   const isDelayed = heroDelay >= 30;
   const isHighRisk = heroDelay >= 60;
+  const isCritical = heroDelay >= 180;
+
+  const affectedOrdersCount = isCritical ? 12 : (isHighRisk ? 7 : (isDelayed ? 4 : 0));
+  const slaBreachText = isCritical 
+    ? '5 Breaches ($62,500 Exposure)' 
+    : (isHighRisk ? '3 Breaches ($37,500 Exposure)' : (isDelayed ? '1 Breach ($12,500 Exposure)' : '0 Breaches'));
+
+  const inventoryText = isCritical 
+    ? '400 units (Breached)' 
+    : (isHighRisk ? '600 units (Below Safety Stock)' : (isDelayed ? '900 units' : '1,200 units'));
+
+  const lineStatusText = isCritical 
+    ? 'HIGH RISK / Line Halt Imminent' 
+    : (isHighRisk ? 'HIGH RISK' : (isDelayed ? 'WATCH' : 'HEALTHY'));
 
   return (
     <div className="space-y-6">
@@ -52,8 +66,8 @@ export const ImpactView: React.FC<ImpactViewProps> = ({ heroDelay, onOpenWhatIfM
             </div>
             <div className="flex justify-between">
               <span>Projected Level:</span>
-              <strong className={isHighRisk ? 'text-red-600 font-bold' : 'text-emerald-600 font-bold'}>
-                {isHighRisk ? '400 units (Breached)' : '1,200 units'}
+              <strong className={(isHighRisk || isCritical) ? 'text-red-600 font-bold' : 'text-emerald-600 font-bold'}>
+                {inventoryText}
               </strong>
             </div>
             <div className="flex justify-between">
@@ -80,13 +94,13 @@ export const ImpactView: React.FC<ImpactViewProps> = ({ heroDelay, onOpenWhatIfM
             </div>
             <div className="flex justify-between">
               <span>Operating Status:</span>
-              <strong className={isHighRisk ? 'text-red-600 font-bold' : 'text-emerald-600 font-bold'}>
-                {isHighRisk ? 'HIGH RISK / Line Halt Imminent' : 'HEALTHY'}
+              <strong className={(isHighRisk || isCritical) ? 'text-red-600 font-bold' : 'text-emerald-600 font-bold'}>
+                {lineStatusText}
               </strong>
             </div>
             <div className="flex justify-between">
               <span>Buffer Duration:</span>
-              <strong className="text-slate-700">{isHighRisk ? '1.2 hours remaining' : '18 hours remaining'}</strong>
+              <strong className="text-slate-700">{(isHighRisk || isCritical) ? '1.2 hours remaining' : '18 hours remaining'}</strong>
             </div>
           </div>
         </div>
@@ -100,7 +114,7 @@ export const ImpactView: React.FC<ImpactViewProps> = ({ heroDelay, onOpenWhatIfM
           <div className="space-y-1.5 text-xs text-slate-600">
             <div className="flex justify-between">
               <span>Orders Affected:</span>
-              <strong className="text-slate-900">{isDelayed ? 7 : 0} orders</strong>
+              <strong className="text-slate-900">{affectedOrdersCount} orders</strong>
             </div>
             <div className="flex justify-between">
               <span>Primary Client:</span>
@@ -108,8 +122,8 @@ export const ImpactView: React.FC<ImpactViewProps> = ({ heroDelay, onOpenWhatIfM
             </div>
             <div className="flex justify-between">
               <span>SLA Breaches Predicted:</span>
-              <strong className={isHighRisk ? 'text-red-600 font-bold' : 'text-emerald-600 font-bold'}>
-                {isHighRisk ? '3 Breaches ($37,500 Exposure)' : '0 Breaches'}
+              <strong className={isDelayed ? 'text-red-600 font-bold' : 'text-emerald-600 font-bold'}>
+                {slaBreachText}
               </strong>
             </div>
             <div className="flex justify-between">

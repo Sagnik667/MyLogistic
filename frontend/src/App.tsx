@@ -44,7 +44,8 @@ export default function App() {
 
   const [selectedShipmentId, setSelectedShipmentId] = useState<number>(1);
   const [heroDelayMinutes, setHeroDelayMinutes] = useState<number>(0);
-  
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+
   // Modals state
   const [isWhatIfOpen, setIsWhatIfOpen] = useState<boolean>(false);
   const [isSearchOpen, setIsSearchOpen] = useState<boolean>(false);
@@ -183,6 +184,8 @@ export default function App() {
       const data = await res.json();
       if (data.newDelay !== undefined) {
         setHeroDelayMinutes(data.newDelay);
+        setToastMessage(`⚡ Live Telemetry Updated: ${data.newDelay > 0 ? `+${data.newDelay} Min Delay` : 'On Schedule'} committed to SHP-1042 live tracking across PostgreSQL & Socket.IO!`);
+        setTimeout(() => setToastMessage(null), 4500);
       }
       fetchData();
     } catch (err) {
@@ -277,6 +280,14 @@ export default function App() {
           </div>
         </div>
 
+        {/* Toast Notification Banner */}
+        {toastMessage && (
+          <div className="bg-blue-600 text-white px-6 py-2.5 text-xs font-bold flex items-center justify-between shadow-md animate-fadeIn">
+            <span>{toastMessage}</span>
+            <button onClick={() => setToastMessage(null)} className="text-white/80 hover:text-white font-bold ml-4">✕</button>
+          </div>
+        )}
+
         {/* Tab Views */}
         <main className="p-6 flex-1 overflow-y-auto">
           {currentTab === 'command-centre' && (
@@ -320,6 +331,7 @@ export default function App() {
                 <ImpactChain
                   heroDelay={heroDelayMinutes}
                   onOpenWhatIfModal={() => setIsWhatIfOpen(true)}
+                  onNavigateTab={(tab) => setCurrentTab(tab)}
                 />
               </div>
 
