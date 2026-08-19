@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { DependencyGraph } from '../DependencyGraph.js';
 import { PlaySquare, AlertTriangle, ArrowRight, CheckCircle2, RotateCcw } from 'lucide-react';
 
 interface SimulationViewProps {
@@ -176,6 +177,15 @@ export const SimulationView: React.FC<SimulationViewProps> = ({
             Apply Simulation to Live Telemetry
           </button>
         </div>
+      </div>
+
+      {/* Speculative Dependency Graph Preview */}
+      <div>
+        <div className="text-xs font-bold uppercase tracking-wider text-purple-600 mb-2 px-1 flex items-center justify-between">
+          <span>SPECULATIVE DEPENDENCY GRAPH MODEL (+{addedDelay} MIN SIMULATION)</span>
+          <span className="text-[10px] text-purple-500 font-normal normal-case">Hypothetical Propagation State</span>
+        </div>
+        <DependencyGraph heroDelay={projectedTotalDelay} isSimulated={true} />
       </div>
     </div>
   );

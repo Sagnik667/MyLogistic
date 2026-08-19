@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ImpactChain } from '../ImpactChain.js';
+import { DependencyGraph } from '../DependencyGraph.js';
 import { Network, AlertTriangle, ShieldCheck, Factory, Warehouse, Package, Users } from 'lucide-react';
 
 interface ImpactViewProps {
@@ -31,9 +32,9 @@ export const ImpactView: React.FC<ImpactViewProps> = ({ heroDelay, onOpenWhatIfM
       <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-2xs flex flex-wrap items-center justify-between gap-4">
         <div>
           <h3 className="font-bold text-slate-900 text-lg flex items-center gap-2">
-            <Network className="w-5 h-5 text-blue-600" /> Supply Chain Impact Propagation Explorer
+            <Network className="w-5 h-5 text-blue-600" /> Impact Intelligence — Hybrid Propagation Explorer
           </h3>
-          <p className="text-xs text-slate-500">Causal dependency graph modeling downstream inventory, production, customer orders, and SLA exposures</p>
+          <p className="text-xs text-slate-500">Separated summary impact chain alongside live continuous operational dependency graph</p>
         </div>
 
         <button
@@ -44,8 +45,23 @@ export const ImpactView: React.FC<ImpactViewProps> = ({ heroDelay, onOpenWhatIfM
         </button>
       </div>
 
-      {/* Interactive Causal Chain Component */}
-      <ImpactChain heroDelay={heroDelay} onOpenWhatIfModal={onOpenWhatIfModal} />
+      {/* 1. TOP SECTION: 5 Separated Impact Cards */}
+      <div>
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 px-1 flex items-center justify-between">
+          <span>CURRENT IMPACT CHAIN (PRIMARY SUMMARY)</span>
+          <span className="text-[10px] text-slate-400 font-normal normal-case">Answers: "What is happening?"</span>
+        </div>
+        <ImpactChain heroDelay={heroDelay} onOpenWhatIfModal={onOpenWhatIfModal} />
+      </div>
+
+      {/* 2. BOTTOM SECTION: Real Continuous Dependency Graph */}
+      <div>
+        <div className="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2 px-1 flex items-center justify-between">
+          <span>OPERATIONAL DEPENDENCY GRAPH & PROPAGATION LAYER</span>
+          <span className="text-[10px] text-slate-400 font-normal normal-case">Answers: "How are these consequences connected?"</span>
+        </div>
+        <DependencyGraph heroDelay={heroDelay} onOpenWhatIfModal={onOpenWhatIfModal} />
+      </div>
 
       {/* Affected Entities Detailed Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">

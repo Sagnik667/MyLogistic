@@ -6,6 +6,7 @@ import { KpiCards } from './components/KpiCards.js';
 import { LiveMap } from './components/LiveMap.js';
 import { CriticalRisks } from './components/CriticalRisks.js';
 import { ImpactChain } from './components/ImpactChain.js';
+import { DependencyGraph } from './components/DependencyGraph.js';
 import { WhatIfModal } from './components/WhatIfModal.js';
 import { RecentAlerts } from './components/RecentAlerts.js';
 import { EtaInsightsChart } from './components/EtaInsightsChart.js';
@@ -326,12 +327,16 @@ export default function App() {
                 </div>
               </div>
 
-              {/* 3. Hero Section: Impact Intelligence Chain (Shipment -> Inventory -> Production -> Orders -> SLA) */}
-              <div id="impact-intelligence-section">
+              {/* 3. Hero Section: Impact Intelligence Chain + Continuous Dependency Graph */}
+              <div id="impact-intelligence-section" className="space-y-6">
                 <ImpactChain
                   heroDelay={heroDelayMinutes}
                   onOpenWhatIfModal={() => setIsWhatIfOpen(true)}
                   onNavigateTab={(tab) => setCurrentTab(tab)}
+                />
+                <DependencyGraph
+                  heroDelay={heroDelayMinutes}
+                  onOpenWhatIfModal={() => setIsWhatIfOpen(true)}
                 />
               </div>
 
